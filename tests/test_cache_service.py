@@ -100,8 +100,8 @@ def test_semantic_cache_hit(test_cache_service):
 
 def test_cache_invalidation_on_document_update(test_cache_service):
     """Cache invalidation must increment KB version, making old cached entries obsolete."""
-    q = "What is the maternity leave policy?"
-    ans = "12 weeks of paid leave."
+    q = "What is the company remote work policy?"
+    ans = "Eligible employees may work remotely up to two days per week."
     allowed_depts = ["ALL", "HR"]
 
     test_cache_service.set_cached_answer(

@@ -30,13 +30,13 @@ An enterprise-ready, cost-optimized Retrieval-Augmented Generation (RAG) assista
    - Redis-backed conversation memory (configurable 8 turns) maintaining context across follow-ups ("Explain this again", "What is its eligibility criteria?").
    - Strict session isolation ensuring distinct users and browser tabs never cross-contaminate context.
 
-5. **Role-Based Access Control (RBAC) & Security**:
-   - Department-level server-side ACL enforcement.
-   - Demo role switcher supporting `admin`, `hr_lead`, `it_specialist`, `finance_analyst`, and standard `employee`.
-   - Never trusts frontend parameter values; permissions are validated server-side against authenticated sessions.
+5. **Department-Based Access & Clean Security Model**:
+   - Department-level server-side ACL enforcement (`ALL`, `HR`, `IT`, `FIN`, `SALES`).
+   - Clean, zero-friction interface without cumbersome login walls or role-switching prompts.
+   - Never trusts frontend parameter values; permissions are validated server-side.
 
 6. **Real-Time Cost & Telemetry Dashboard**:
-   - Live telemetry tracking Cache Hits (Exact & Semantic), Cache Misses, Hit Rate %, Cumulative Tokens Used, and Total Estimated OpenAI API Cost Saved.
+   - Background telemetry API (`/metrics`) tracking Cache Hits (Exact & Semantic), Cache Misses, Hit Rate %, Cumulative Tokens Used, and Total Estimated OpenAI API Cost Saved.
 
 ---
 
@@ -45,7 +45,7 @@ An enterprise-ready, cost-optimized Retrieval-Augmented Generation (RAG) assista
 ```
 Production-RAG-Application/
 ├── app.py                         # Application entrypoint & Flask REST routes
-├── config.py                      # Centralized enterprise configuration & RBAC definitions
+├── config.py                      # Centralized enterprise configuration & settings
 ├── requirements.txt               # Production dependencies (Flask, ChromaDB, Redis, TikToken, etc.)
 ├── .env.example                   # Environment variable template
 ├── prompts/
@@ -60,10 +60,9 @@ Production-RAG-Application/
 │   ├── memory_service.py          # Session-isolated multi-turn conversation memory
 │   └── llm_service.py             # Grounded gpt-4o-mini completion, token & cost tracking
 ├── templates/
-│   ├── index.html                 # Production UI with Chat, Document Management & Telemetry
-│   └── login.html                 # Enterprise login & demo role selection page
+│   └── index.html                 # Clean white canvas UI with Chat & Document Management
 ├── static/
-│   └── style.css                  # Modern responsive styling & card layouts
+│   └── style.css                  # Modern responsive styling & clean card layouts
 └── tests/
     ├── conftest.py                # Mock fixtures & in-memory test harness
     ├── test_document_service.py   # Document parsing, validation & deduplication tests
@@ -147,19 +146,17 @@ Visit `http://localhost:8000` in your web browser.
 
 ---
 
-## 🔒 Role-Based Access Control (RBAC) & Demo Accounts
+## 🔒 Department Access & Permission Scopes
 
-The application includes pre-configured demo users to test server-side department isolation:
+The application provides server-side department isolation across company documents:
 
-| Username | Role | Department Authorization | Access Scope |
-| :--- | :--- | :--- | :--- |
-| `admin` | System Administrator | `ALL`, `HR`, `IT`, `FIN`, `SALES` | Full access to all documents |
-| `hr_lead` | HR Manager | `ALL`, `HR` | Company handbook + HR leave policies |
-| `it_specialist` | IT Support Lead | `ALL`, `IT` | Company handbook + IT security & VPN guides |
-| `finance_analyst` | Financial Analyst | `ALL`, `FIN` | Company handbook + travel & expense policies |
-| `employee` | General Staff | `ALL` | Company handbook & general policies only |
-
-You can switch users on the fly using the **Role Switcher** in the top navigation bar or by navigating to `/login`.
+| Department ACL | Description | Access Scope |
+| :--- | :--- | :--- |
+| `ALL` | General Company | Visible to all staff members |
+| `HR` | Human Resources | HR policies, employee documentation |
+| `IT` | Information Technology | IT infrastructure, security & VPN guides |
+| `FIN` | Finance | Financial records, travel & expense policies |
+| `SALES` | Sales & Marketing | Sales materials, product sheets |
 
 ---
 

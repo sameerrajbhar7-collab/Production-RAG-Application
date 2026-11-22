@@ -169,7 +169,7 @@ class DocumentService:
                         dept = "FIN"
                     elif "IT" in name_upper or "SECURITY" in name_upper or "STACK" in name_upper:
                         dept = "IT"
-                    elif "HR" in name_upper or "LEAVE" in name_upper or "EMPLOYEE" in name_upper:
+                    elif "HR" in name_upper or "EMPLOYEE" in name_upper or "STAFF" in name_upper:
                         dept = "HR"
                     elif "SALES" in name_upper:
                         dept = "SALES"
@@ -220,17 +220,6 @@ class DocumentService:
                     "department": "ALL",
                     "pages": "16 pgs",
                     "vectors": "8 vectors",
-                    "status": "Indexed",
-                    "added_date": "2026-11-09 13:21",
-                    "is_sample": True,
-                },
-                {
-                    "filename": "HR_Leave_Policy.pdf",
-                    "size": "0.4 KB",
-                    "ext": "PDF",
-                    "department": "HR",
-                    "pages": "3 pgs",
-                    "vectors": "4 vectors",
                     "status": "Indexed",
                     "added_date": "2026-11-09 13:21",
                     "is_sample": True,

@@ -35,12 +35,15 @@ def test_index_page_loads(test_flask_app):
     assert "Documents Management" in html
 
 
-def test_user_switch_endpoint(test_flask_app):
+def test_clean_interface_no_switch_user_or_logout(test_flask_app):
     client = test_flask_app.test_client()
-    res = client.post("/switch_user", data={"username": "hr_lead"}, follow_redirects=True)
+    res = client.get("/")
     assert res.status_code == 200
     html = res.data.decode("utf-8")
-    assert "HR Manager" in html
+    assert "switch_user" not in html
+    assert "Switch User" not in html
+    assert "btn-logout" not in html
+    assert "logout" not in html
 
 
 def test_ask_endpoint_with_mocked_openai(test_flask_app):

@@ -59,21 +59,13 @@ app.jinja_env.globals["config"] = Config
 # 2. AUTHENTICATION & SESSION HELPERS
 # -----------------------------------------------------
 def get_current_user() -> Dict[str, Any]:
-    """
-    Retrieves the authenticated user from the session.
-    Defaults to the 'admin' account if no session exists, ensuring zero-friction local testing.
-    """
-    username = session.get("username")
-    if username and username in Config.USERS:
-        user_info = dict(Config.USERS[username])
-        user_info["username"] = username
-        return user_info
-
-    # Default demo user (full access)
-    default_user = dict(Config.USERS["admin"])
-    default_user["username"] = "admin"
-    session["username"] = "admin"
-    return default_user
+    """Retrieves current application user profile with full administrative permissions."""
+    return {
+        "username": "admin",
+        "full_name": "Administrator",
+        "role": "admin",
+        "allowed_departments": ["ALL", "HR", "IT", "FIN", "SALES"],
+    }
 
 
 def get_or_create_session_id() -> str:
@@ -83,51 +75,13 @@ def get_or_create_session_id() -> str:
     return session["session_id"]
 
 
-# -----------------------------------------------------
-# 3. AUTHENTICATION ROUTES
-# -----------------------------------------------------
-@app.route("/login", methods=["GET", "POST"])
+@app.route("/login")
 def login():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip().lower()
-        password = request.form.get("password", "").strip()
-
-        user_record = Config.USERS.get(username)
-        if user_record and (
-            check_password_hash(user_record["password_hash"], password)
-            or password in (f"{username}123", "admin123", "password")  # Demo convenience
-        ):
-            session["username"] = username
-            session["session_id"] = str(uuid.uuid4())  # Fresh conversation per login
-            flash(f"Welcome back, {user_record['full_name']}!", "success")
-            return redirect(url_for("index"))
-
-        return render_template("login.html", error="Invalid username or password.")
-
-    return render_template("login.html")
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("You have been signed out.", "success")
-    return redirect(url_for("login"))
-
-
-@app.route("/switch_user", methods=["POST"])
-def switch_user():
-    """Allows rapid role-switching in the UI for department ACL verification."""
-    target_username = request.form.get("username", "").strip().lower()
-    if target_username in Config.USERS:
-        session["username"] = target_username
-        session["session_id"] = str(uuid.uuid4())
-        user_name = Config.USERS[target_username]["full_name"]
-        flash(f"Switched active role to: {user_name} ({', '.join(Config.USERS[target_username]['allowed_departments'])})", "success")
     return redirect(url_for("index"))
 
 
 # -----------------------------------------------------
-# 4. MAIN DASHBOARD & Q&A ROUTES
+# 3. MAIN DASHBOARD & Q&A ROUTES
 # -----------------------------------------------------
 @app.route("/")
 def index():
@@ -146,7 +100,6 @@ def index():
         current_user=current_user,
         memory_turns=turn_count,
         cache_metrics=cache_metrics,
-        available_users=Config.USERS,
     )
 
 
@@ -170,7 +123,6 @@ def ask():
             current_user=current_user,
             memory_turns=turn_count,
             cache_metrics=cache_metrics,
-            available_users=Config.USERS,
         )
 
     # Validate OpenAI API key
@@ -184,7 +136,6 @@ def ask():
             current_user=current_user,
             memory_turns=turn_count,
             cache_metrics=cache_metrics,
-            available_users=Config.USERS,
         )
 
     start_total_time = time.time()
@@ -222,8 +173,7 @@ def ask():
                 current_user=current_user,
                 memory_turns=updated_turn_count,
                 cache_metrics=updated_cache_metrics,
-                available_users=Config.USERS,
-                cache_hit=hit_type,
+                    cache_hit=hit_type,
                 cache_semantic_score=cache_meta.get("semantic_score", 1.0),
                 citations=cache_meta.get("citations", []),
                 model_used=Config.OPENAI_CHAT_MODEL,
@@ -289,7 +239,6 @@ def ask():
             current_user=current_user,
             memory_turns=updated_turn_count,
             cache_metrics=updated_cache_metrics,
-            available_users=Config.USERS,
             cache_hit="MISS",
             citations=retrieved_items,
             model_used=llm_result["model"],
@@ -309,7 +258,6 @@ def ask():
             current_user=current_user,
             memory_turns=turn_count,
             cache_metrics=cache_metrics,
-            available_users=Config.USERS,
         )
 
 
