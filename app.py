@@ -4,6 +4,7 @@ import time
 import logging
 from typing import Dict, Any, Optional
 
+from functools import wraps
 from flask import (
     Flask,
     render_template,
@@ -56,16 +57,11 @@ app.jinja_env.globals["config"] = Config
 
 
 # -----------------------------------------------------
-# 2. AUTHENTICATION & SESSION HELPERS
+# 2. AUTHENTICATION, RBAC & SESSION HELPERS
 # -----------------------------------------------------
-def get_current_user() -> Dict[str, Any]:
-    """Retrieves current application user profile with full administrative permissions."""
-    return {
-        "username": "admin",
-        "full_name": "Administrator",
-        "role": "admin",
-        "allowed_departments": ["ALL", "HR", "IT", "FIN", "SALES"],
-    }
+def get_current_user() -> Optional[Dict[str, Any]]:
+    """Return authenticated user dict from signed Flask session, or None."""
+    return session.get("user")
 
 
 def get_or_create_session_id() -> str:
@@ -75,27 +71,86 @@ def get_or_create_session_id() -> str:
     return session["session_id"]
 
 
-@app.route("/login")
+def login_required(view_fn):
+    """Redirect unauthenticated browser requests to /login (401 for JSON APIs)."""
+    @wraps(view_fn)
+    def wrapped(*args, **kwargs):
+        if get_current_user() is None:
+            if request.path.startswith("/metrics"):
+                return jsonify({"error": "Authentication required."}), 401
+            return redirect(url_for("login"))
+        return view_fn(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view_fn):
+    """Server-side RBAC guard allowing only users with role == 'admin'."""
+    @wraps(view_fn)
+    def wrapped(*args, **kwargs):
+        current_user = get_current_user()
+        if current_user is None:
+            if request.path.startswith("/metrics"):
+                return jsonify({"error": "Authentication required."}), 401
+            return redirect(url_for("login"))
+        if current_user.get("role") != "admin":
+            if request.path.startswith("/metrics"):
+                return jsonify({"error": "Admin role required."}), 403
+            return render_template("forbidden.html", current_user=current_user), 403
+        return view_fn(*args, **kwargs)
+    return wrapped
+
+
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return redirect(url_for("index"))
+    if get_current_user() is not None:
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        user_record = Config.USERS.get(username)
+
+        if not user_record or not check_password_hash(user_record["password_hash"], password):
+            return render_template("login.html", error="Invalid username or password."), 401
+
+        session.permanent = True
+        session["user"] = {
+            "username": username,
+            "full_name": user_record["full_name"],
+            "role": user_record["role"],
+            "allowed_departments": user_record["allowed_departments"],
+        }
+        get_or_create_session_id()
+        return redirect(url_for("index"))
+
+    return render_template("login.html", error=None)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 # -----------------------------------------------------
 # 3. MAIN DASHBOARD & Q&A ROUTES
 # -----------------------------------------------------
 @app.route("/")
+@login_required
 def index():
     tab = request.args.get("tab", "chat")
     current_user = get_current_user()
-    session_id = get_or_create_session_id()
+    if tab == "documents" and current_user["role"] != "admin":
+        return render_template("forbidden.html", current_user=current_user), 403
 
-    docs = document_service.get_document_list()
+    session_id = get_or_create_session_id()
+    docs = document_service.get_document_list() if current_user["role"] == "admin" else []
     turn_count = memory_service.get_turn_count(session_id, current_user["username"])
     cache_metrics = cache_service.get_metrics()
 
     return render_template(
         "index.html",
-        active_tab=tab,
+        active_tab=tab if current_user["role"] == "admin" else "chat",
         documents=docs,
         current_user=current_user,
         memory_turns=turn_count,
@@ -104,13 +159,14 @@ def index():
 
 
 @app.route("/ask", methods=["POST"])
+@login_required
 def ask():
     question = request.form.get("question", "").strip()
     current_user = get_current_user()
     session_id = get_or_create_session_id()
     allowed_departments = current_user.get("allowed_departments", ["ALL"])
 
-    docs = document_service.get_document_list()
+    docs = document_service.get_document_list() if current_user["role"] == "admin" else []
     turn_count = memory_service.get_turn_count(session_id, current_user["username"])
     cache_metrics = cache_service.get_metrics()
 
@@ -262,9 +318,10 @@ def ask():
 
 
 # -----------------------------------------------------
-# 5. DOCUMENT MANAGEMENT ROUTES
+# 5. DOCUMENT MANAGEMENT ROUTES (Admin Only)
 # -----------------------------------------------------
 @app.route("/upload", methods=["POST"])
+@admin_required
 def upload_file():
     current_user = get_current_user()
     file = request.files.get("file")
@@ -308,6 +365,7 @@ def upload_file():
 
 
 @app.route("/delete_document/<filename>", methods=["POST"])
+@admin_required
 def delete_document(filename):
     current_user = get_current_user()
 
@@ -325,6 +383,7 @@ def delete_document(filename):
 
 
 @app.route("/remove_documents", methods=["POST"])
+@admin_required
 def remove_documents():
     current_user = get_current_user()
     if current_user["role"] != "admin":
@@ -352,6 +411,7 @@ def remove_documents():
 
 
 @app.route("/reset_conversation", methods=["POST"])
+@login_required
 def reset_conversation():
     current_user = get_current_user()
     session_id = get_or_create_session_id()
@@ -366,6 +426,7 @@ def reset_conversation():
 # 6. METRICS & HEALTHCHECK APIS
 # -----------------------------------------------------
 @app.route("/metrics", methods=["GET"])
+@admin_required
 def metrics():
     """Returns real-time telemetry metrics for monitoring."""
     c_metrics = cache_service.get_metrics()

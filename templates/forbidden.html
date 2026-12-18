@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 Forbidden — Production RAG Application</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="top-banner">
+        <div class="banner-left">
+            <div class="banner-brand">
+                <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span class="brand-title">Production RAG Application</span>
+                <span class="company-badge">{{ config.COMPANY_NAME }}</span>
+            </div>
+        </div>
+        <div class="banner-right">
+            <span class="user-role-pill">{{ current_user.full_name }} ({{ current_user.role }})</span>
+            <a href="{{ url_for('logout') }}" class="btn-header-logout">Logout</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index', tab='chat') }}" class="nav-item" style="text-decoration:none;">
+                    <span class="nav-icon-label">
+                        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span>Chat</span>
+                    </span>
+                </a>
+            </nav>
+            <div class="sidebar-user-footer">
+                <div>
+                    <div class="sidebar-user-name">{{ current_user.username }}</div>
+                    <div class="sidebar-user-role">Role: {{ current_user.role }}</div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-sidebar-logout">Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-viewport" style="display:flex;align-items:center;justify-content:center;">
+            <div class="forbidden-card">
+                <div class="forbidden-icon">&#128274;</div>
+                <h1 class="forbidden-title">403 — Admin Access Required</h1>
+                <p class="forbidden-text">
+                    Your account (<strong>{{ current_user.username }}</strong>, role=<code>{{ current_user.role }}</code>) only has access to <strong>Chat</strong>.
+                    Only users with role <code>admin</code> can view or manage Documents.
+                </p>
+                <a href="{{ url_for('index', tab='chat') }}" class="btn-go-chat">Go to Chat</a>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

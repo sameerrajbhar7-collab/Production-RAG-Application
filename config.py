@@ -69,35 +69,42 @@ class Config:
     # In production, replace with corporate SSO / LDAP / Database
     USERS = {
         "admin": {
-            "password_hash": "pbkdf2:sha256:600000$admin$b244799047971775a2f5f190bc1f3d89004e03f0b2f153f3e74288019a16f6b5",  # "admin123"
+            "password_hash": "pbkdf2:sha256:600000$cjOXFjnjr7A9dJeo$863b03ecc5dfb02ad21f3786985843f736acacce79a7d2eda58cda27096610d3",  # "admin123"
             "role": "admin",
             "full_name": "System Administrator",
             "department": "ALL",
             "allowed_departments": ["ALL", "HR", "IT", "FIN", "SALES"],
         },
+        "user": {
+            "password_hash": "pbkdf2:sha256:600000$7gpaae1xy7KL7I6L$f6f04409d7f32a4bcbf15e33307876308f277e2ec3ee7786e1ec1bb32b3a0574",  # "user123"
+            "role": "user",
+            "full_name": "Standard User",
+            "department": "ALL",
+            "allowed_departments": ["ALL"],
+        },
         "hr_lead": {
-            "password_hash": "pbkdf2:sha256:600000$hr$602058e57827e7d69046c827cf63a033e08f51ec73167b5e40798be1284a1443",  # "hr123"
+            "password_hash": "pbkdf2:sha256:600000$pAfjmoQGUalW7M0K$36ed229a94ddc1f049a1a3bde8cea7d22cb8e50accda0d55fbfbfb93c3b625ba",  # "hr123"
             "role": "manager",
             "full_name": "HR Manager",
             "department": "HR",
             "allowed_departments": ["ALL", "HR"],
         },
         "it_specialist": {
-            "password_hash": "pbkdf2:sha256:600000$it$d10bb073f1ff346bb6f51be0e68e4c8bc1e4d3aa54fcfa8295a704e67848604d",  # "it123"
+            "password_hash": "pbkdf2:sha256:600000$nBo9E8HYngHSULXg$97ba7feb4417d5ab2d53df22b48f7779fc129f64559b9b6f0726571f9e277cb6",  # "it123"
             "role": "engineer",
             "full_name": "IT Lead Engineer",
             "department": "IT",
             "allowed_departments": ["ALL", "IT"],
         },
         "finance_analyst": {
-            "password_hash": "pbkdf2:sha256:600000$fin$bb4c9f75f9dbe4ea1c71360bf0c8fe4ea993f4439c016f49fcbf1fe3b15ad36c",  # "fin123"
+            "password_hash": "pbkdf2:sha256:600000$BdY8kjrwtA8iEbKo$67ceac992e03f92428f3ee82e61d0d6076bfc810a417f5e0903f38f7c349415c",  # "fin123"
             "role": "analyst",
             "full_name": "Finance Analyst",
             "department": "FIN",
             "allowed_departments": ["ALL", "FIN"],
         },
         "employee": {
-            "password_hash": "pbkdf2:sha256:600000$emp$d59f71c3569a7444c9b13978fa8169121896790938ff52eb9fa38981f4a5f36e",  # "emp123"
+            "password_hash": "pbkdf2:sha256:600000$5PCygFTEuf69TbjL$dc3388dfc253bedb6717ca9f2c70ac7424a5f4c98117e988b2b7fa4107f3dbe4",  # "emp123"
             "role": "employee",
             "full_name": "General Employee",
             "department": "ALL",
